@@ -31,6 +31,9 @@ Ouvre ou ferme la fenêtre des contrats. Estompée quand le jeu n'en propose pas
 ## F4. Touche « Resource Manager »
 Ouvre ou ferme la fenêtre des ressources de KSP1. Estompée si le jeu refuse.
 
+## F4b. Affichage « Fuel » (KSP1 et KSP2)
+Nouveau choix des affichages, en touche et en molette : titre `FUEL`, jauge verte (rouge sous 20 %), quantité restante / capacité en tonnes, pour les ergols des moteurs de tout le vaisseau.
+
 ## F5. SAS et orientations
 Mêmes touches. Un mode refusé par le jeu (pilote, sonde, pas de cible, pas de nœud) est estompé. Les directions Up, Down, North et South n'existent pas dans KSP1 : les touches Normal, Anti-normal et Radial gardent leur libellé et leur mode, quel que soit le mode de vitesse.
 

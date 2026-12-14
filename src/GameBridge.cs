@@ -35,6 +35,9 @@ namespace Ksp1StreamDeck
 			Resource(v, "MonoPropellant", out double mp, out double mpMax, out float mpDensity);
 
 			// Science: allumee quand des resultats sont a bord; utilisable s'il y a un module ou des resultats
+			double fuel = 0, fuelMax = 0;
+			Safe("fuel", () => { Fuel(v, out fuel, out fuelMax); return true; }, false);
+
 			string science = Safe("science", () => Game.HasScienceData(v) ? "research" : "", "");
 			string scienceHere = Safe("scienceHere", () => science.Length > 0 || Game.HasExperimentModule(v) ? "research" : "", "");
 			string resourcesOpen = Safe("resourcesApp", () => Game.IsOpen(ResourceDisplay.Instance) ? "resources" : "", "");
@@ -76,7 +79,9 @@ namespace Ksp1StreamDeck
 				["timeToApoapsis"] = Safe("tAp", () => v.orbit.timeToAp, 0.0),
 				["timeToPeriapsis"] = Safe("tPe", () => v.orbit.timeToPe, 0.0),
 				["deltaV"] = Safe("dv", () => v.VesselDeltaV.TotalDeltaVActual, 0.0),
-				["fuelPct"] = Safe("fuel", () => FuelFraction(v), 0.0),
+				["fuelPct"] = fuelMax > 0 ? fuel / fuelMax : 0,
+				["fuel"] = fuel,
+				["fuelMax"] = fuelMax,
 				["throttle"] = Safe("throttle", () => (double)FlightInputHandler.state.mainThrottle, 0.0),
 				["ec"] = ec,
 				["ecMax"] = ecMax,
@@ -151,8 +156,8 @@ namespace Ksp1StreamDeck
 			catch (Exception e) { Once("resource " + name, e); }
 		}
 
-		/// <summary>Part restante des ergols consommes par les moteurs du vaisseau (0 a 1).</summary>
-		private static double FuelFraction(Vessel v)
+		/// <summary>Ergols consommes par les moteurs du vaisseau: masse restante et capacite, en tonnes.</summary>
+		private static void Fuel(Vessel v, out double mass, out double capacity)
 		{
 			var propellants = new HashSet<int>();
 			foreach (Part p in v.parts)
@@ -160,11 +165,10 @@ namespace Ksp1StreamDeck
 					foreach (Propellant propellant in engine.propellants)
 						if (propellant.name != "ElectricCharge" && propellant.name != "IntakeAir") propellants.Add(propellant.id);
 
-			double amount = 0, max = 0;
+			mass = 0; capacity = 0;
 			foreach (Part p in v.parts)
 				foreach (PartResource r in p.Resources)
-					if (propellants.Contains(r.info.id)) { amount += r.amount; max += r.maxAmount; }
-			return max > 0 ? amount / max : 0;
+					if (propellants.Contains(r.info.id)) { mass += r.amount * r.info.density; capacity += r.maxAmount * r.info.density; }
 		}
 
 		private void Once(string field, Exception e)

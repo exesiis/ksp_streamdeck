@@ -12,6 +12,7 @@ Le protocole est celui du mod KSP2 (`PROTOCOL.md`), avec deux ajouts en télém�
 | Champ | Contenu | Absent (KSP2) |
 |---|---|---|
 | `game` | `"ksp1"` | le jeu est KSP2 |
+| `fuel`, `fuelMax` | carburant restant et capacité, en tonnes (envoyés aussi par le mod KSP2) | pourcentage seul si absents |
 | `appsAvailable` | fenêtres ou actions utilisables, ex. `"research,resources"` | tout est utilisable |
 
 Sur KSP1, `research` figure dans `apps` (touche allumée) quand des résultats sont à bord, et dans `appsAvailable` quand le vaisseau a un module scientifique ou des résultats. `{"cmd":"app","name":"research"}` lance alors les expériences ; `{"cmd":"scienceReset"}` les remet à zéro (`ResetExperiment`).
