@@ -12,6 +12,10 @@ KSP + this mod  <-- JSON over WebSocket, 127.0.0.1 -->  Flight Program (Stream D
 
 > Unofficial. Not affiliated with, endorsed by or sponsored by Squad, Intercept Games, Take-Two Interactive or Elgato.
 
+## Download
+
+**[Download the latest version](https://github.com/exesiis/ksp_streamdeck/releases/latest)** (the `ksp_streamdeck-x.y.z.zip` file, under *Assets*), then follow [Installation](#installation).
+
 ## Requirements
 
 - Kerbal Space Program **1.12.5** (the version it was tested with), Windows
