@@ -15,7 +15,7 @@ KSP + this mod  <-- JSON over WebSocket, 127.0.0.1 -->  Flight Program (Stream D
 ## Requirements
 
 - Kerbal Space Program **1.12.5** (the version it was tested with), Windows
-- To use a Stream Deck: the Stream Deck app (6.9 or later) and the **Flight Program** plugin **0.4.0 or later**, from the Elgato Marketplace
+- To use a Stream Deck: the Stream Deck app (7.1 or later) and the **Flight Program** plugin **0.4.0 or later**, from the Elgato Marketplace
 
 No other mod is needed.
 

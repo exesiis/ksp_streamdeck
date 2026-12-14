@@ -49,7 +49,7 @@ namespace Ksp1StreamDeck
 						v.ActionGroups.ToggleGroup(Game.CustomGroup(index)); break;
 					case "view": View(Text(o, "name")); break;
 					case "pause": FlightDriver.SetPause(Flag(o, "value") ?? false, false); break;
-					case "warp": Warp(v, o); break;
+					case "warp": Warp(o); break;
 					case "node": if (!Node(v, Text(o, "op"))) return; break;
 					case "app": if (!App(v, Text(o, "name"))) return; break;
 					case "scienceReset": if (!ResetScience(v)) return; break;
@@ -121,14 +121,14 @@ namespace Ksp1StreamDeck
 			else if (name == "flight" && MapView.MapIsEnabled) MapView.ExitMapView();
 		}
 
-		private static void Warp(Vessel v, Dictionary<string, object> o)
+		private static void Warp(Dictionary<string, object> o)
 		{
 			if (Flag(o, "play") == true || Flag(o, "stop") == true) { TimeWarp.SetRate(0, false); return; }
 			double delta = Number(o, "delta") ?? 0;
 			if (delta == 0) return;
 			if (delta > 0 && FlightDriver.Pause) { FlightDriver.SetPause(false, false); return; }
-			int max = TimeWarp.WarpMode == TimeWarp.Modes.LOW ? Game.WarpRates().Length - 1 : Game.MaxWarpIndex(v);
-			int index = Math.Max(0, Math.Min(max, TimeWarp.CurrentRateIndex + Math.Sign(delta)));
+			// On ne borne pas nous-memes: le jeu applique ses limites (et affiche son message), comme au clavier
+			int index = Math.Max(0, Math.Min(Game.WarpRates().Length - 1, TimeWarp.CurrentRateIndex + Math.Sign(delta)));
 			TimeWarp.SetRate(index, false);
 		}
 

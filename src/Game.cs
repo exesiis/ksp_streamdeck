@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using KSP.UI;
 using KSP.UI.Screens;
 using UniLinq;
@@ -47,11 +49,26 @@ namespace Ksp1StreamDeck
 		public static float[] WarpRates() =>
 			TimeWarp.WarpMode == TimeWarp.Modes.LOW ? TimeWarp.fetch.physicsWarpRates : TimeWarp.fetch.warpRates;
 
-		public static int MaxWarpIndex(Vessel v) =>
-			TimeWarp.WarpMode == TimeWarp.Modes.LOW
-				? TimeWarp.fetch.physicsWarpRates.Length - 1
-				// Pose au sol, KSP1 autorise tous les niveaux; en vol la limite depend de l'altitude
-				: v.LandedOrSplashed ? TimeWarp.fetch.warpRates.Length - 1
-				: TimeWarp.fetch.GetMaxRateForAltitude(v.altitude, v.mainBody);
+		// La regle du jeu depend d'un reglage (altitude du vaisseau ou periapside de l'orbite): seule sa propre
+		// methode, privee, donne le bon resultat. On l'interroge au plus deux fois par seconde.
+		private static readonly MethodInfo MaxRails =
+			typeof(TimeWarp).GetMethod("getMaxOnRailsRateIdx", BindingFlags.Instance | BindingFlags.NonPublic);
+		private static float _maxTime;
+		private static int _maxIndex;
+
+		/// <summary>Plus haut niveau de warp que le jeu accepte maintenant (affichage seulement).</summary>
+		public static int MaxWarpIndex(Vessel v)
+		{
+			if (TimeWarp.WarpMode == TimeWarp.Modes.LOW) return TimeWarp.fetch.physicsWarpRates.Length - 1;
+			int top = TimeWarp.fetch.warpRates.Length - 1;
+			if (v.LandedOrSplashed || MaxRails == null) return top;
+			if (UnityEngine.Time.unscaledTime >= _maxTime)
+			{
+				_maxTime = UnityEngine.Time.unscaledTime + 0.5f;
+				var args = new object[] { top, false, null };
+				_maxIndex = (int)MaxRails.Invoke(TimeWarp.fetch, args);
+			}
+			return Math.Max(0, Math.Min(top, _maxIndex));
+		}
 	}
 }
